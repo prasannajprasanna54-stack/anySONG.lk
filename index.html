@@ -2,47 +2,120 @@
 <html lang="si">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AnySONG.lk</title>
 <style>
-body{font-family:Arial,sans-serif;background:#0f0f14;color:#fff;margin:0;padding:20px}
-h1{color:#1ed760}
-input{width:100%;padding:14px;border-radius:12px;border:0;font-size:16px;box-sizing:border-box}
-.song{background:#1b1b24;padding:16px;border-radius:14px;margin:14px 0;cursor:pointer}
-.song small{color:#aaa}
-audio{width:100%;position:fixed;left:0;bottom:0}
+*{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+body{background:#f5f5f7;color:#1d1d1f;padding-bottom:110px}
+.wrap{max-width:900px;margin:0 auto;padding:20px}
+header{display:flex;justify-content:space-between;align-items:center;padding:10px 0 24px}
+.logo{font-size:28px;font-weight:800;letter-spacing:-.5px}
+.logo span{color:#fa2d48}
+.login{background:#1d1d1f;color:#fff;border:0;padding:10px 18px;border-radius:999px;font-weight:600;cursor:pointer}
+.card{background:#fff;border-radius:24px;padding:28px;box-shadow:0 4px 24px rgba(0,0,0,.06);margin-bottom:24px}
+h2{font-size:24px;letter-spacing:-.5px;margin-bottom:6px}
+.sub{color:#6e6e73;font-size:14px;margin-bottom:20px}
+.tabs{display:flex;background:#f5f5f7;border-radius:999px;padding:4px;margin-bottom:28px}
+.tabs button{flex:1;border:0;background:transparent;padding:9px;border-radius:999px;font-weight:600;color:#6e6e73;cursor:pointer}
+.tabs button.active{background:#fff;color:#1d1d1f;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.podium{display:flex;justify-content:center;align-items:flex-end;gap:28px;text-align:center;margin-bottom:10px}
+.person img{width:76px;height:76px;border-radius:50%;object-fit:cover;background:#e8e8ed}
+.person.first img{width:112px;height:112px;border:4px solid #fa2d48}
+.crown{font-size:34px;margin-bottom:-8px}
+.name{font-weight:700;margin-top:8px}
+.time{color:#fa2d48;font-weight:700;font-size:14px}
+.rank{color:#6e6e73;font-size:13px}
+.row{display:flex;align-items:center;gap:14px;padding:14px 6px;border-top:1px solid #f0f0f2}
+.row img{width:48px;height:48px;border-radius:50%;background:#e8e8ed}
+.row .name{margin:0;flex:1}
+#search{width:100%;padding:15px 18px;border:0;border-radius:14px;background:#fff;font-size:16px;outline:none;box-shadow:0 4px 24px rgba(0,0,0,.06);margin-bottom:16px}
+.song{background:#fff;border-radius:18px;padding:18px;margin-bottom:12px;cursor:pointer;box-shadow:0 4px 24px rgba(0,0,0,.05)}
+.song:hover{transform:scale(1.01)}
+.song b{font-size:17px}
+.song small{color:#6e6e73}
+.play{float:right;background:#fa2d48;color:#fff;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px}
+#player{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;width:min(860px,94%);background:rgba(255,255,255,.92);backdrop-filter:blur(14px);border-radius:20px;padding:14px;box-shadow:0 10px 40px rgba(0,0,0,.18)}
+audio{width:100%}
+.empty{text-align:center;color:#6e6e73;padding:30px}
 </style>
 </head>
 <body>
-<h1>🎵 AnySONG.lk</h1>
-<input id="search" placeholder="සින්දුවක් හොයන්න...">
-<div id="list">සින්දු load වෙනවා...</div>
-<audio id="player" controls></audio>
+<div class="wrap">
+<header>
+<div class="logo">AnySONG<span>.lk</span></div>
+<button class="login" onclick="alert('Google login eka ilaga step eken damu')">Google Login</button>
+</header>
+
+<div class="card">
+<h2>👑 Top Listeners</h2>
+<p class="sub">Wadima welaawak sindu ahapu aya</p>
+<div class="tabs">
+<button class="active" onclick="setTab(this)">This Week</button>
+<button onclick="setTab(this)">This Month</button>
+<button onclick="setTab(this)">All Time</button>
+</div>
+<div id="board"></div>
+</div>
+
+<input id="search" placeholder="🔍 Sinduwa ho gayakaya hoyanna...">
+<div id="list"><div class="empty">Load wenawa...</div></div>
+</div>
+
+<div id="player"><audio id="audio" controls></audio></div>
+
 <script>
 const SUPABASE_URL = "https://bjxyanmptfzyhbzqohyf.supabase.co";
 const SUPABASE_KEY = "sb_publishable_jj6es6H-SzFZQ7nHBThJyA_T_WVOs5y";
 let songs = [];
+
+// Danata dummy data. Login haduwama meka real data walata maru karamu
+const listeners = [
+{name:"Prasanna",time:"42h 18m",img:"https://i.pravatar.cc/200?img=12"},
+{name:"Nimal",time:"35h 02m",img:"https://i.pravatar.cc/200?img=32"},
+{name:"Sanduni",time:"31h 47m",img:"https://i.pravatar.cc/200?img=47"},
+{name:"Kasun",time:"24h 10m",img:"https://i.pravatar.cc/200?img=15"},
+{name:"Tharushi",time:"19h 55m",img:"https://i.pravatar.cc/200?img=44"}
+];
+
+function showBoard(){
+const [a,b,c,...rest]=listeners;
+document.getElementById("board").innerHTML=`
+<div class="podium">
+<div class="person"><div class="rank">#2</div><img src="${b.img}"><div class="name">${b.name}</div><div class="time">${b.time}</div></div>
+<div class="person first"><div class="crown">👑</div><img src="${a.img}"><div class="name">${a.name}</div><div class="time">${a.time}</div></div>
+<div class="person"><div class="rank">#3</div><img src="${c.img}"><div class="name">${c.name}</div><div class="time">${c.time}</div></div>
+</div>
+${rest.map((p,i)=>`<div class="row"><b>${i+4}</b><img src="${p.img}"><div class="name">${p.name}</div><div class="time">${p.time}</div></div>`).join("")}`;
+}
+function setTab(btn){
+document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("active"));
+btn.classList.add("active");
+showBoard();
+}
+
 async function loadSongs(){
-  const res = await fetch(SUPABASE_URL + "/rest/v1/songs?select=*&order=created_at.desc", {
-    headers:{apikey:SUPABASE_KEY, Authorization:"Bearer " + SUPABASE_KEY}
-  });
-  songs = await res.json();
-  show(songs);
+const res = await fetch(SUPABASE_URL + "/rest/v1/songs?select=*&order=created_at.desc", {
+headers:{apikey:SUPABASE_KEY, Authorization:"Bearer " + SUPABASE_KEY}
+});
+songs = await res.json();
+show(songs);
 }
 function show(items){
-  document.getElementById("list").innerHTML = items.length ? items.map(s =>
-    `<div class="song" onclick="playSong('${s.audio_url}')">
-       <b>${s.title}</b><br><small>${s.artist} • ${s.category}</small>
-     </div>`).join("") : "තාම සින්දු නෑ";
+document.getElementById("list").innerHTML = items.length ? items.map(s =>
+`<div class="song" onclick="playSong('${s.audio_url}')">
+<div class="play">▶</div>
+<b>${s.title}</b><br><small>${s.artist} • ${s.category}</small>
+</div>`).join("") : '<div class="empty">Thama sindu na</div>';
 }
 function playSong(url){
-  const p=document.getElementById("player");
-  p.src=url; p.play();
+const p=document.getElementById("audio");
+p.src=url; p.play();
 }
 document.getElementById("search").oninput=e=>{
-  const q=e.target.value.toLowerCase();
-  show(songs.filter(s=>(s.title+" "+s.artist).toLowerCase().includes(q)));
+const q=e.target.value.toLowerCase();
+show(songs.filter(s=>(s.title+" "+s.artist).toLowerCase().includes(q)));
 };
+showBoard();
 loadSongs();
 </script>
 </body>
