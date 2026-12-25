@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="si">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -43,12 +43,12 @@ audio{width:100%}
 <div class="wrap">
 <header>
 <div class="logo">AnySONG<span>.lk</span></div>
-<button class="login" onclick="alert('Google login eka ilaga step eken damu')">Google Login</button>
+<button class="login" onclick="alert('Google login is coming soon')">Google Login</button>
 </header>
 
 <div class="card">
 <h2>👑 Top Listeners</h2>
-<p class="sub">Wadima welaawak sindu ahapu aya</p>
+<p class="sub">The people who listened the most</p>
 <div class="tabs">
 <button class="active" onclick="setTab(this)">This Week</button>
 <button onclick="setTab(this)">This Month</button>
@@ -57,8 +57,8 @@ audio{width:100%}
 <div id="board"></div>
 </div>
 
-<input id="search" placeholder="🔍 Sinduwa ho gayakaya hoyanna...">
-<div id="list"><div class="empty">Load wenawa...</div></div>
+<input id="search" placeholder="🔍 Search songs or artists...">
+<div id="list"><div class="empty">Loading...</div></div>
 </div>
 
 <div id="player"><audio id="audio" controls></audio></div>
@@ -68,7 +68,7 @@ const SUPABASE_URL = "https://bjxyanmptfzyhbzqohyf.supabase.co";
 const SUPABASE_KEY = "sb_publishable_jj6es6H-SzFZQ7nHBThJyA_T_WVOs5y";
 let songs = [];
 
-// Danata dummy data. Login haduwama meka real data walata maru karamu
+// Dummy data for now. We will connect real data after adding login
 const listeners = [
 {name:"Prasanna",time:"42h 18m",img:"https://i.pravatar.cc/200?img=12"},
 {name:"Nimal",time:"35h 02m",img:"https://i.pravatar.cc/200?img=32"},
@@ -105,7 +105,7 @@ document.getElementById("list").innerHTML = items.length ? items.map(s =>
 `<div class="song" onclick="playSong('${s.audio_url}')">
 <div class="play">▶</div>
 <b>${s.title}</b><br><small>${s.artist} • ${s.category}</small>
-</div>`).join("") : '<div class="empty">Thama sindu na</div>';
+</div>`).join("") : '<div class="empty">No songs yet</div>';
 }
 function playSong(url){
 const p=document.getElementById("audio");
