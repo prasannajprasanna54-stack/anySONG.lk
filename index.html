@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AnySONG.lk</title>
+<style>
+body{font-family:Arial,sans-serif;background:#0f0f14;color:#fff;margin:0;padding:20px}
+h1{color:#1ed760}
+input{width:100%;padding:14px;border-radius:12px;border:0;font-size:16px;box-sizing:border-box}
+.song{background:#1b1b24;padding:16px;border-radius:14px;margin:14px 0;cursor:pointer}
+.song small{color:#aaa}
+audio{width:100%;position:fixed;left:0;bottom:0}
+</style>
+</head>
+<body>
+<h1>🎵 AnySONG.lk</h1>
+<input id="search" placeholder="සින්දුවක් හොයන්න...">
+<div id="list">සින්දු load වෙනවා...</div>
+<audio id="player" controls></audio>
+<script>
+const SUPABASE_URL = "https://bjxyanmptfzyhbzqohyf.supabase.co";
+const SUPABASE_KEY = "sb_publishable_jj6es6H-SzFZQ7nHBThJyA_T_WVOs5y";
+let songs = [];
+async function loadSongs(){
+  const res = await fetch(SUPABASE_URL + "/rest/v1/songs?select=*&order=created_at.desc", {
+    headers:{apikey:SUPABASE_KEY, Authorization:"Bearer " + SUPABASE_KEY}
+  });
+  songs = await res.json();
+  show(songs);
+}
+function show(items){
+  document.getElementById("list").innerHTML = items.length ? items.map(s =>
+    `<div class="song" onclick="playSong('${s.audio_url}')">
+       <b>${s.title}</b><br><small>${s.artist} • ${s.category}</small>
+     </div>`).join("") : "තාම සින්දු නෑ";
+}
+function playSong(url){
+  const p=document.getElementById("player");
+  p.src=url; p.play();
+}
+document.getElementById("search").oninput=e=>{
+  const q=e.target.value.toLowerCase();
+  show(songs.filter(s=>(s.title+" "+s.artist).toLowerCase().includes(q)));
+};
+loadSongs();
+</script>
+</body>
+</html>
